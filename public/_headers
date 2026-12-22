@@ -1,0 +1,6 @@
+/static/js/*
+  Cache-Control: public, max-age=0, must-revalidate
+/static/css/*
+  Cache-Control: public, max-age=0, must-revalidate
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate

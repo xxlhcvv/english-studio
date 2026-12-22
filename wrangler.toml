@@ -1,0 +1,19 @@
+name = "english-studio"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "public"
+
+# D1 binding. database_id below is a LOCAL-ONLY placeholder so local dev and
+# `wrangler d1 execute --local` share one database. Before deploying, run
+# `npx wrangler d1 create english-studio` and replace it with the real id.
+[[d1_databases]]
+binding = "DB"
+database_name = "english-studio"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+# Secrets are NOT stored here. Set them in the Cloudflare dashboard
+# (Pages project -> Settings -> Environment variables) or via:
+#   npx wrangler pages secret put APP_PASSWORD
+#   npx wrangler pages secret put APP_USER        # optional
+#   npx wrangler pages secret put GEMINI_API_KEY  # optional, AI teacher
+#   npx wrangler pages secret put GEMINI_MODEL    # optional, default gemini-3.5-flash-lite

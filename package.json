@@ -1,0 +1,1 @@
+{"devDependencies":{"wrangler":"^4.0.0"},"name":"english-studio-cf","private":true,"scripts":{"build-frontend":"python3 scripts/build-frontend.py","dev":"wrangler pages dev public --d1 DB --port 8788","test":"node tests/run-tests.mjs"},"type":"module"}

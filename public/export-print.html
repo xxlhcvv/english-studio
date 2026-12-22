@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>导出打印</title><style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+    color: #222; background: #f3f3f3; font-size: 13px;
+  }
+  .print-bar {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 10px 16px; background: #fff; border-bottom: 1px solid #ddd;
+    box-shadow: 0 2px 10px rgba(0,0,0,.06);
+  }
+  .print-bar button, .print-bar a {
+    font: inherit; padding: 8px 16px; border-radius: 8px; cursor: pointer;
+    border: 1px solid #f97316; background: #f97316; color: #fff; text-decoration: none;
+  }
+  .print-bar a { background: #fff; color: #c2560a; }
+  .print-bar span { color: #777; font-size: 12px; }
+  .sheet {
+    width: 210mm; min-height: 297mm; margin: 14px auto; padding: 14mm 12mm;
+    background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.1);
+  }
+  .sheet-head { border-bottom: 2px solid #333; padding-bottom: 8px; margin-bottom: 12px; }
+  .sheet-head h1 { margin: 0 0 4px; font-size: 20px; letter-spacing: .5px; }
+  .sheet-head p { margin: 0; color: #666; font-size: 12px; }
+  .meta-line {
+    display: flex; gap: 20px; flex-wrap: wrap;
+    margin-top: 10px; font-size: 12.5px; color: #444;
+  }
+  .meta-line span { flex: 1; min-width: 130px; border-bottom: 1px solid #bbb; padding-bottom: 3px; }
+  .group { margin-top: 14px; }
+  .group h2 {
+    margin: 0 0 6px; font-size: 14px; padding: 4px 8px;
+    background: #f7f7f7; border-left: 4px solid #f97316;
+  }
+  .group h2 small { color: #888; font-weight: 400; font-size: 11.5px; margin-left: 6px; }
+  .words { display: flex; flex-direction: column; }
+  .words.cols-2 { column-count: 2; column-gap: 10mm; display: block; }
+  .item {
+    display: flex; align-items: baseline; gap: 8px;
+    padding: 4px 2px; border-bottom: 1px dotted #ddd;
+    break-inside: avoid; page-break-inside: avoid; min-height: 26px;
+  }
+  .item .no { width: 22px; flex: none; color: #999; font-size: 11px; }
+  .item .word { font-weight: 700; font-size: 13.5px; min-width: 108px; }
+  .item .ipa { color: #666; font-size: 12px; min-width: 92px; }
+  .item .meaning { color: #333; }
+  .item .blank {
+    flex: 1; min-height: 20px; border-bottom: 1px solid #b9b9b9;
+  }
+  .answers { page-break-before: always; break-before: page; }
+  .answers h2 { font-size: 15px; border-left: 4px solid #2e9e74; padding: 4px 8px; background: #f5faf7; }
+  .ans-grid { column-count: 2; column-gap: 10mm; font-size: 12px; line-height: 1.9; }
+  .ans-item { break-inside: avoid; }
+  .ans-item b { font-weight: 700; }
+  .ans-item span { color: #666; }
+  .foot-note { margin-top: 18px; font-size: 11px; color: #999; text-align: center; }
+  @media screen and (max-width: 760px) {
+    body { background: #fff; }
+    .sheet { width: 100%; min-height: 0; margin: 0 0 10px; padding: 16px 14px; box-shadow: none; }
+    .words.cols-2 { column-count: 1; }
+    .ans-grid { column-count: 1; }
+    .item .word { min-width: 84px; }
+    .item .ipa { min-width: 0; }
+    .print-bar { padding: 10px 12px; gap: 8px; }
+  }
+  @media print {
+    body { background: #fff; }
+    .print-bar { display: none !important; }
+    .sheet { width: auto; min-height: auto; margin: 0; padding: 0; box-shadow: none; }
+    @page { size: A4; margin: 13mm 11mm; }
+    .item { border-bottom: 1px solid #e2e2e2; }
+  }
+</style></head>
+<body>
+<div class="print-bar"><button type="button" onclick="window.print()">打印 / 另存为 PDF</button>
+<a href="/export">返回导出设置</a><span id="subtitle">加载中…</span></div>
+<main class="sheet" id="sheet"><p>加载中…</p></main>
+<div id="answers"></div>
+<script>
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+(async()=>{
+  const qs=location.search;
+  try{
+    const r=await fetch("/api/export/print"+qs);
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||("HTTP "+r.status));
+    document.title=d.title+" · "+d.version_name;
+    document.getElementById("subtitle").textContent=d.subtitle;
+    let h='<header class="sheet-head"><h1>'+esc(d.title)+'</h1><p>'+esc(d.subtitle)+'</p>';
+    if(d.version!=="recite") h+='<div class="meta-line"><span>姓名：</span><span>班级：</span><span>日期：</span><span>得分：</span></div>';
+    h+='</header>';
+    for(const g of d.groups){
+      h+='<section class="group"><h2>'+esc(g.title)+'<small>'+g.words.length+' 词</small></h2>';
+      h+='<div class="words'+(d.cols===2?" cols-2":"")+'">';
+      g.words.forEach((w,i)=>{
+        h+='<div class="item"><span class="no">'+(i+1)+'</span>';
+        if(d.version==="recite") h+='<span class="word">'+esc(w.word)+'</span><span class="ipa">'+(w.ipa?"/"+esc(w.ipa)+"/":"")+'</span><span class="meaning">'+esc(w.meaning)+'</span>';
+        else if(d.version==="en2cn") h+='<span class="word">'+esc(w.word)+'</span><span class="ipa">'+(w.ipa?"/"+esc(w.ipa)+"/":"")+'</span><span class="blank"></span>';
+        else h+='<span class="meaning">'+esc(w.meaning)+'</span><span class="blank"></span>';
+        h+='</div>';
+      });
+      h+='</div></section>';
+    }
+    h+='<p class="foot-note">English Learning Studio · Cloudflare 版</p>';
+    document.getElementById("sheet").innerHTML=h;
+    if(d.answers){
+      let a='<main class="sheet answers" style="margin-top:14px"><header class="sheet-head"><h1>参考答案</h1><p>'+esc(d.title)+' · '+esc(d.version_name)+' · 共 '+d.count+' 词</p></header>';
+      for(const g of d.groups){
+        a+='<section class="group"><h2>'+esc(g.title)+'</h2><div class="ans-grid">';
+        g.words.forEach((w,i)=>{a+='<div class="ans-item"><b>'+(i+1)+'. '+esc(w.word)+'</b> '+(w.ipa?'<span>/'+esc(w.ipa)+'/</span> ':'')+'<span>'+esc(w.meaning)+'</span></div>';});
+        a+='</div></section>';
+      }
+      document.getElementById("answers").innerHTML=a+'</main>';
+    }
+  }catch(e){
+    document.getElementById("sheet").innerHTML='<p>加载失败：'+esc(e.message)+'</p>';
+    document.getElementById("subtitle").textContent="";
+  }
+})();
+</script></body></html>

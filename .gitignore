@@ -1,0 +1,7 @@
+.wrangler/
+node_modules/
+.dev.vars
+*.sql
+!migrations/*.sql
+backups/
+public/static/audio/
