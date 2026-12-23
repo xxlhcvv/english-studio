@@ -4,6 +4,12 @@
 
   const STATUS_TEXT = { new: "未学习", learning: "学习中", fuzzy: "待巩固", mastered: "已掌握" };
 
+  /* ---------- 演示模式（只读） ---------- */
+  /* 服务端发的 els_demo=1 标记；这里只做界面提示与请求兜底，
+     真正的权限判断在 Functions 里（非 GET 一律 403） */
+  const DEMO = /(?:^|;\s*)els_demo=1(?:;|$)/.test(document.cookie);
+  const DEMO_BLOCK_TEXT = "演示模式为只读，不能修改、删除或导出数据";
+
   /* ---------- 本地设置缓存（发音 / 提醒 / 动效） ---------- */
   const SETTINGS_KEY = "els_settings";
   let settings = { tts_rate: 0.88, tts_accent: "en-GB", reminder_enabled: 1, reduce_motion: 0 };
@@ -44,6 +50,10 @@
 
   async function request(url, options) {
     const opts = Object.assign({ headers: { Accept: "application/json" } }, options || {});
+    /* 演示模式：写请求直接拦下，省一次往返，也避免界面出现半截状态 */
+    if (DEMO && String(opts.method || "GET").toUpperCase() !== "GET") {
+      throw new Error(DEMO_BLOCK_TEXT);
+    }
     let controller = null;
     let timer = null;
     if (typeof AbortController !== "undefined" && !opts.signal) {
@@ -118,6 +128,8 @@
   }
 
   async function loadSettings() {
+    /* 演示模式不开放设置接口，直接用默认值渲染 */
+    if (DEMO) { applySettings({}); return; }
     try {
       const data = await api.get("/api/settings");
       applySettings({
@@ -714,6 +726,7 @@
   }
 
   async function refreshReminder() {
+    if (DEMO) { setDueBadge(0); return; } /* 复习提醒依赖个人进度，演示模式不查 */
     if (!Number(settings.reminder_enabled)) {
       setDueBadge(0);
       return;
@@ -785,6 +798,7 @@
 
   /* ---------- 学习时长心跳 ---------- */
   (function heartbeat() {
+    if (DEMO) return; /* 演示模式不记学习时长，避免任何写入 */
     if (document.body.dataset.track !== "1") return;
     let last = Date.now();
     function flush(ev) {
@@ -891,6 +905,54 @@
   }
   function escAttr(str) { return esc(str).replace(/"/g, "&quot;"); }
 
+  /* ---------- 演示模式界面 ---------- */
+  /* 演示只开放单词 / 语法 / 音标 / 规则四个模块，其余入口置灰并说明 */
+  const DEMO_LINKS = new Set([
+    "/words", "/words.html",
+    "/grammar", "/grammar.html", "/grammar/quiz", "/grammar-quiz", "/grammar-quiz.html",
+    "/phonetics", "/phonetics.html",
+    "/rules", "/rules.html"
+  ]);
+  const DEMO_CLOSED_TEXT = "演示模式只开放单词、语法、音标、规则四个模块";
+
+  function demoLinkAllowed(href) {
+    try {
+      const path = new URL(href, location.href).pathname.replace(/\/+$/, "") || "/";
+      return DEMO_LINKS.has(path);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function initDemoUI() {
+    document.documentElement.classList.add("is-demo");
+
+    document.querySelectorAll("a[href]").forEach((a) => {
+      const href = a.getAttribute("href") || "";
+      if (href.charAt(0) !== "/" || demoLinkAllowed(href)) return;
+      a.removeAttribute("href");
+      a.classList.add("demo-off");
+      a.setAttribute("title", "演示模式不开放该入口");
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        toast(DEMO_CLOSED_TEXT, "err");
+      });
+    });
+
+    /* 学习提醒依赖个人复习数据，演示模式直接收起 */
+    const bell = document.getElementById("reminderBtn");
+    if (bell) bell.hidden = true;
+
+    const bar = document.createElement("div");
+    bar.className = "demo-bar";
+    bar.innerHTML = '<b>演示模式</b><span>只读浏览</span><a href="/api/demo/exit">密码登录</a>';
+    document.body.appendChild(bar);
+
+    if (new URLSearchParams(location.search).get("demo") === "closed") {
+      toast(DEMO_CLOSED_TEXT, "err");
+    }
+  }
+
   /* ---------- 导出 ---------- */
   window.ELS = {
     api, toast, speak, hasEnglishVoice, ensureEnglishVoice,
@@ -900,6 +962,8 @@
   };
 
   loadSettings();
+
+  if (DEMO) initDemoUI();
 
   /* 依赖发音的页面：进页面就检查一次英文语音包，缺了就提前提示，
      免得听写题点了播放没反应还不知道原因 */

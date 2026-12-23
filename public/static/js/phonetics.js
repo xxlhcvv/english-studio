@@ -162,11 +162,11 @@
     setText("phTotal", d.total);
     setText("phVowel", d.vowels);
     setText("phCons", d.consonants);
-    setText("phAcc", d.stats.practice_count
+    setText("phAcc", d.stats && d.stats.practice_count
       ? d.stats.accuracy + "%"
       : "暂无练习");
     const accCard = document.getElementById("phAcc");
-    if (accCard) accCard.title = d.stats.practice_count
+    if (accCard) accCard.title = d.stats && d.stats.practice_count
       ? "已完成 " + d.stats.practice_count + " 轮听辨练习"
       : "完成一轮听辨训练后展示";
   }

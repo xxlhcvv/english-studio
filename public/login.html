@@ -64,6 +64,32 @@
         cursor: pointer;
     }
     button:active { opacity: .9; }
+    .split {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 18px 0 14px;
+        font-size: 12px;
+        color: var(--muted);
+    }
+    .split::before, .split::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--line);
+    }
+    button.demo {
+        color: var(--brand);
+        background: #f2f6ff;
+        border: 1px solid #cfdcfb;
+    }
+    .demo-tip {
+        margin: 10px 0 0;
+        font-size: 12px;
+        line-height: 1.6;
+        color: var(--muted);
+        text-align: center;
+    }
     .error {
         margin: 0 0 16px;
         padding: 10px 12px;
@@ -76,23 +102,33 @@
 </style>
 </head>
 <body>
-<form class="card" method="post" action="/api/login">
+<div class="card">
     <h1>英语学习工作台</h1>
     <p class="tip">这是私人学习系统，请输入访问账号。登录一次后，本设备一年内免登录。</p>
-    
-    <input type="hidden" name="next" value="/">
-    <label for="username">账号</label>
-    <input id="username" name="username" type="text" autocomplete="username"
-           autocapitalize="off" autocorrect="off" spellcheck="false" required>
-    <label for="password">密码</label>
-    <input id="password" name="password" type="password" autocomplete="current-password"
-           autocapitalize="off" autocorrect="off" spellcheck="false" required>
-    <button type="submit">登录</button>
-</form>
+
+    <form method="post" action="/api/login">
+        <input type="hidden" name="next" value="/">
+        <label for="username">账号</label>
+        <input id="username" name="username" type="text" autocomplete="username"
+               autocapitalize="off" autocorrect="off" spellcheck="false" required>
+        <label for="password">密码</label>
+        <input id="password" name="password" type="password" autocomplete="current-password"
+               autocapitalize="off" autocorrect="off" spellcheck="false" required>
+        <button type="submit">登录</button>
+    </form>
+
+    <div class="split">没有账号？</div>
+
+    <form method="post" action="/api/demo">
+        <input type="hidden" name="next" value="/">
+        <button type="submit" class="demo">演示体验（只读）</button>
+    </form>
+    <p class="demo-tip">免登录浏览单词、音标、语法等页面；演示模式不能修改、删除或导出数据，也不开放设置与备份。</p>
+</div>
 <script>
 (function(){var q=new URLSearchParams(location.search);
-var n=q.get('next');if(n&&n[0]==='/'&&n[1]!=='/')document.querySelector('input[name=next]').value=n;
+var n=q.get('next');if(n&&n[0]==='/'&&n[1]!=='/')document.querySelectorAll('input[name=next]').forEach(function(i){i.value=n;});
 var e=q.get('error');if(e){var d=document.createElement('div');d.className='error';d.setAttribute('role','alert');
-d.textContent=e;var f=document.querySelector('form');f.insertBefore(d,f.children[2]);}})();
+d.textContent=e;var f=document.querySelector('form');f.insertBefore(d,f.firstChild);}})();
 </script></body>
 </html>

@@ -55,8 +55,8 @@ async function call(method, p, body, useCookie = true) {
   const request = new Request("http://localhost" + p, { method, headers, body: payload });
   const res = await onRequest({ request, env, params: {} });
   const setCookie = res.headers.get("set-cookie");
-  if (setCookie && setCookie.includes("els_session=") && !setCookie.includes("Max-Age=0"))
-    cookie = setCookie.split(";")[0];
+  const sessionMatch = setCookie && setCookie.match(/els_session=([^;,]+)/);
+  if (sessionMatch && sessionMatch[1]) cookie = "els_session=" + sessionMatch[1];
   let data = null;
   try { data = await res.clone().json(); } catch {}
   const text = await res.clone().text().catch(() => "");

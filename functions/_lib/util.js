@@ -89,6 +89,30 @@ export async function isAuthed(request, env) {
   return verifySession(env.APP_PASSWORD, readCookie(request, COOKIE_NAME));
 }
 
+// --- 演示模式（只读访客）标记 ---
+// 这个 cookie 只是一个「只读」标记，本身不换任何权限：写接口一律拒绝，
+// 真正的登录态仍然只认上面 HMAC 签名的 els_session。
+// 不加 HttpOnly 是因为前端需要读它来显示只读提示条；被伪造也只是多一些只读访客。
+export const DEMO_COOKIE = "els_demo";
+const DEMO_HOURS = 12;
+export function isDemo(request) {
+  return readCookie(request, DEMO_COOKIE) === "1";
+}
+export function demoCookie() {
+  return `${DEMO_COOKIE}=1; Path=/; SameSite=Lax; Secure; Max-Age=${DEMO_HOURS * 3600}`;
+}
+export function clearDemoCookie() {
+  return `${DEMO_COOKIE}=; Path=/; SameSite=Lax; Secure; Max-Age=0`;
+}
+// 演示模式只开放单词、语法、音标、规则四个学习模块（页面与接口共用这一份清单）
+export const DEMO_HOME = "/words";
+export const DEMO_PAGES = new Set([
+  "/words", "/words.html",
+  "/grammar", "/grammar.html", "/grammar/quiz", "/grammar-quiz", "/grammar-quiz.html",
+  "/phonetics", "/phonetics.html",
+  "/rules", "/rules.html",
+]);
+
 // constant-time-ish string compare for the password check
 export function safeEqual(a, b) {
   const ea = enc.encode(String(a ?? "")), eb = enc.encode(String(b ?? ""));

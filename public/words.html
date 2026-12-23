@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>单词学习 · English Learning Studio</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/css/style.css?v=20261222e">
+  <link rel="stylesheet" href="/static/css/style.css?v=20261223a">
   
 </head>
 <body data-track="1">
@@ -210,6 +210,21 @@
 
   <main class="main" id="mainContent" tabindex="-1">
     
+<section class="quote-card" id="dailyQuote" aria-label="今日一句" hidden>
+  <div class="quote-top">
+    <span class="quote-tag"><svg class="ico"><use href="#i-bulb"></use></svg>今日一句</span>
+    <span class="quote-date" id="dailyQuoteDate"></span>
+  </div>
+  <p class="quote-en" id="dailyQuoteEn" lang="en"></p>
+  <p class="quote-cn" id="dailyQuoteCn"></p>
+  <div class="quote-foot">
+    <span class="quote-author" id="dailyQuoteAuthor"></span>
+    <button class="quote-speak" id="dailyQuoteSpeak" type="button" aria-label="朗读这句英文">
+      <svg class="ico"><use href="#i-speaker"></use></svg>朗读
+    </button>
+  </div>
+</section>
+
 <div class="study-layout">
   <aside class="lib-panel">
     <div class="panel">
@@ -314,6 +329,7 @@
 
 <script src="/static/js/bg.js?v=20261222e"></script>
 <script src="/static/js/app.js?v=20261222e"></script>
+<script src="/static/js/quote.js?v=20261223a"></script>
 
 <script src="/static/js/words.js?v=20261222e"></script>
 
